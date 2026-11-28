@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورود مدیر | تک‌لرن</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d32;--line:#283653;--text:#edf2ff;--muted:#a6b2ca;--accent:#6d8cff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at top,#1c2b50,#0b1020 65%);font-family:Tahoma,Arial,sans-serif;color:var(--text)}
+.card{width:min(100%,430px);padding:32px;border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:0 25px 80px #0007;text-align:center}
+.logo{font-size:30px;font-weight:900;color:#fff}
+.logo span{color:var(--accent)}
+h1{font-size:23px;margin:22px 0 10px}
+p{color:var(--muted);line-height:2;font-size:14px}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:white;font-size:15px;font-weight:bold;cursor:pointer;margin-top:18px}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.6;cursor:wait}
+#status{min-height:48px;margin-top:15px;font-size:13px}
+a{color:#9db2ff;text-decoration:none}
+.footer{font-size:12px;margin-top:22px;color:#8290aa}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="logo">تک <span>لرن</span></div>
+  <h1>پنل مدیریت</h1>
+  <p>برای ورود امن به پنل مدیریت، با حساب GitHub مجاز خود وارد شوید.</p>
+  <button id="login">ورود با GitHub</button>
+  <div id="status" role="status">در حال بررسی وضعیت ورود...</div>
+  <div class="footer"><a href="../">بازگشت به صفحه اصلی</a></div>
+</main>
+<script>
+const API = "https://techlearn-admin-api.parhammiri98.workers.dev";
+const statusBox = document.getElementById("status");
+const loginButton = document.getElementById("login");
+
+async function checkSession(){
+  try{
+    const response = await fetch(API + "/api/me", {
+      method:"GET",
+      credentials:"include",
+      headers:{"Accept":"application/json"}
+    });
+    const data = await response.json();
+    if(response.ok && data.authenticated){
+      statusBox.textContent = "ورود شما تأیید شد؛ در حال انتقال به پنل...";
+      location.replace("./dashboard.html");
+      return;
+    }
+    statusBox.textContent = "برای ادامه، با GitHub وارد شوید.";
+  }catch(error){
+    statusBox.textContent = "ارتباط با سرویس ورود برقرار نشد. اتصال اینترنت را بررسی کنید.";
+  }
+}
+
+loginButton.addEventListener("click",()=>{
+  loginButton.disabled = true;
+  statusBox.textContent = "در حال انتقال به صفحه امن GitHub...";
+  location.href = API + "/auth/login";
+});
+
+checkSession();
+</script>
+</body>
+</html>

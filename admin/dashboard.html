@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>داشبورد مدیریت | تک‌لرن</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#edf2ff;font-family:Tahoma,Arial,sans-serif}
+header{padding:22px 5%;background:#151d32;border-bottom:1px solid #283653;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+h1{font-size:22px;margin:0}
+main{max-width:1100px;margin:35px auto;padding:0 18px}
+.panel{background:#151d32;border:1px solid #283653;border-radius:16px;padding:22px;margin-bottom:20px}
+h2{font-size:18px;margin-top:0}
+small,.muted{color:#a6b2ca}
+button,input,textarea,select{font:inherit;border-radius:9px;padding:11px;border:1px solid #354463;background:#0b1428;color:#edf2ff}
+button{cursor:pointer;background:#6d8cff;border:0;font-weight:bold}
+button.secondary{background:#34415e}
+button.danger{background:#a83c53}
+input,textarea,select{width:100%;margin:8px 0 14px}
+textarea{min-height:180px;resize:vertical;direction:ltr;text-align:left}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+#status{padding:12px;border-radius:10px;background:#101a30;margin-top:12px;line-height:1.8}
+.manager{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #283653;flex-wrap:wrap}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>تک‌لرن | پنل مدیریت</h1>
+<div class="actions">
+<button class="secondary" id="refresh">تازه‌سازی</button>
+<button class="danger" id="logout">خروج</button>
+</div>
+</header>
+
+<main>
+<section class="panel">
+<h2>حساب مدیر</h2>
+<div id="profile" class="muted">در حال بررسی...</div>
+<div id="status" role="status">در حال اتصال به سرور...</div>
+</section>
+
+<section class="panel">
+<h2>مدیریت محتوا</h2>
+<label for="filePath">مسیر فایل در GitHub</label>
+<input id="filePath" placeholder="articles/example.html">
+<div class="actions">
+<button id="loadFile" class="secondary">بارگذاری فایل</button>
+</div>
+<label for="content">محتوای فایل</label>
+<textarea id="content" spellcheck="false" placeholder="محتوای فایل انتخاب‌شده..."></textarea>
+<label for="commitMessage">توضیح تغییر</label>
+<input id="commitMessage" value="Update TechLearn content">
+<button id="saveFile">ذخیره در GitHub</button>
+<p class="muted">فقط مسیرهای articles/، scratch/ و content/ قابل ویرایش هستند. حداکثر حجم هر فایل ۱ مگابایت است.</p>
+</section>
+
+<section class="panel" id="managerPanel" hidden>
+<h2>مدیریت مدیران</h2>
+<label for="managerLogin">نام کاربری GitHub مدیر جدید</label>
+<input id="managerLogin" placeholder="GitHub username">
+<button id="addManager">افزودن مدیر</button>
+<div id="managerList"></div>
+</section>
+</main>
+
+<script>
+const API="https://techlearn-admin-api.parhammiri98.workers.dev";
+let csrf="";
+let currentUser=null;
+
+const $=id=>document.getElementById(id);
+function show(message){$("status").textContent=message}
+
+async function api(path,options={}){
+  const headers={...(options.headers||{})};
+  if(options.body){
+    headers["Content-Type"]="application/json";
+    headers["X-CSRF-Token"]=csrf;
+  }
+  const response=await fetch(API+path,{
+    ...options,headers,credentials:"include"
+  });
+  const type=response.headers.get("content-type")||"";
+  const data=type.includes("application/json")?await response.json():await response.text();
+  if(!response.ok){
+    const message=typeof data==="object"?(data.error||"خطای سرور"):data;
+    throw new Error(message||"درخواست ناموفق بود");
+  }
+  return data;
+}
+
+async function init(){
+  try{
+    const data=await api("/api/me");
+    if(!data.authenticated||!data.user)throw new Error("نشست معتبر نیست");
+    currentUser=data.user;
+    csrf=data.csrf;
+    $("profile").textContent=`${currentUser.login} — ${currentUser.role==="owner"?"مدیر اصلی":"مدیر"}`;
+    if(currentUser.role==="owner"){
+      $("managerPanel").hidden=false;
+      await loadManagers();
+    }
+    show("ورود موفق بود. پنل مدیریت آماده است.");
+  }catch(error){
+    show("خطا: "+error.message+" — لطفاً دوباره وارد شوید.");
+    setTimeout(()=>location.replace("./index.html"),1800);
+  }
+}
+
+async function loadFile(){
+  const path=$("filePath").value.trim();
+  if(!path) return show("مسیر فایل را وارد کنید.");
+  try{
+    const response=await fetch(API+"/api/file?path="+encodeURIComponent(path),{
+      credentials:"include"
+    });
+    if(!response.ok){
+      const data=await response.json();
+      throw new Error(data.error||"بارگذاری ناموفق بود");
+    }
+    $("content").value=await response.text();
+    show("فایل با موفقیت بارگذاری شد.");
+  }catch(error){show("خطا: "+error.message)}
+}
+
+async function saveFile(){
+  const path=$("filePath").value.trim();
+  if(!path)return show("مسیر فایل را وارد کنید.");
+  try{
+    const result=await api("/api/file",{
+      method:"PUT",
+      body:JSON.stringify({
+        path,
+        content:$("content").value,
+        message:$("commitMessage").value
+      })
+    });
+    show("ذخیره موفق بود. شاخه: "+result.branch+" | Commit: "+(result.commit||"ثبت شد"));
+  }catch(error){show("خطا در ذخیره: "+error.message)}
+}
+
+async function loadManagers(){
+  try{
+    const data=await api("/api/managers");
+    $("managerList").replaceChildren();
+    if(!data.managers.length){
+      $("managerList").textContent="هنوز مدیری اضافه نشده است.";
+      return;
+    }
+    data.managers.forEach(manager=>{
+      const row=document.createElement("div");
+      row.className="manager";
+      const name=document.createElement("span");
+      name.textContent=manager.login+" — "+manager.id;
+      const remove=document.createElement("button");
+      remove.className="danger";
+      remove.textContent="حذف مدیر";
+      remove.addEventListener("click",()=>removeManager(manager.id));
+      row.append(name,remove);
+      $("managerList").append(row);
+    });
+  }catch(error){show("خطا در دریافت مدیران: "+error.message)}
+}
+
+async function addManager(){
+  const login=$("managerLogin").value.trim();
+  if(!login)return show("نام کاربری GitHub را وارد کنید.");
+  try{
+    await api("/api/managers",{
+      method:"POST",
+      body:JSON.stringify({action:"add",login})
+    });
+    $("managerLogin").value="";
+    await loadManagers();
+    show("مدیر با موفقیت اضافه شد.");
+  }catch(error){show("خطا: "+error.message)}
+}
+
+async function removeManager(id){
+  if(!confirm("این مدیر حذف شود؟"))return;
+  try{
+    await api("/api/managers",{
+      method:"POST",
+      body:JSON.stringify({action:"remove",id})
+    });
+    await loadManagers();
+    show("مدیر حذف شد.");
+  }catch(error){show("خطا: "+error.message)}
+}
+
+$("loadFile").addEventListener("click",loadFile);
+$("saveFile").addEventListener("click",saveFile);
+$("addManager").addEventListener("click",addManager);
+$("refresh").addEventListener("click",init);
+$("logout").addEventListener("click",()=>location.href=API+"/auth/logout");
+
+init();
+</script>
+</body>
+</html>
