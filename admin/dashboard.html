@@ -35,12 +35,12 @@ label{display:block;font-size:13px;color:#c4cee2}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:#0b1428;border:1px solid #354463;border-radius:10px 10px 0 0}
 .toolbar button{padding:7px 11px;background:#34415e;font-size:13px}
-#editor{min-height:300px;padding:18px;background:#f8fafc;color:#182033;border:1px solid #354463;border-radius:0 0 10px 10px;outline:none;line-height:2;direction:rtl;text-align:right}
+#editor{white-space:pre-wrap;min-height:300px;padding:18px;background:#f8fafc;color:#182033;border:1px solid #354463;border-radius:0 0 10px 10px;outline:none;line-height:2;direction:rtl;text-align:right}
 #editor:focus{border-color:#6d8cff}
 #editor img{max-width:100%;height:auto}
 #editor table{border-collapse:collapse;width:100%}
 #editor td,#editor th{border:1px solid #9aa5b8;padding:7px}
-.preview{background:#f8fafc;color:#182033;border-radius:10px;padding:20px;min-height:160px;line-height:2;overflow-wrap:anywhere}
+.preview{white-space:pre-wrap;background:#f8fafc;color:#182033;border-radius:10px;padding:20px;min-height:160px;line-height:2;overflow-wrap:anywhere}
 .preview img{max-width:100%;height:auto}
 .preview table{border-collapse:collapse;width:100%}
 .preview td,.preview th{border:1px solid #9aa5b8;padding:7px}
@@ -50,6 +50,123 @@ label{display:block;font-size:13px;color:#c4cee2}
 .section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 [hidden]{display:none!important}
 @media(max-width:750px){.grid2{grid-template-columns:1fr}header{padding:16px}main{margin:18px auto}.panel{padding:15px}}
+
+/* Modern TechLearn dashboard theme */
+body{
+ background:
+ radial-gradient(ellipse at 15% 0%,rgba(91,112,255,.13),transparent 35%),
+ radial-gradient(ellipse at 90% 80%,rgba(0,201,167,.08),transparent 35%),
+ #080d1b;
+ color:#edf2ff;
+}
+header{
+ position:sticky;top:0;z-index:20;
+ background:rgba(13,21,40,.88);
+ backdrop-filter:blur(18px);
+ border-bottom:1px solid rgba(130,153,210,.16);
+ box-shadow:0 8px 30px rgba(0,0,0,.15);
+}
+header h1{
+ background:linear-gradient(90deg,#fff,#a9baff);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ letter-spacing:-.5px;
+}
+.sidebar{
+ position:fixed;z-index:15;right:0;top:85px;bottom:0;width:225px;
+ padding:24px 15px;
+ background:rgba(14,22,42,.94);
+ border-left:1px solid rgba(130,153,210,.16);
+ backdrop-filter:blur(18px);
+ display:flex;flex-direction:column;
+}
+.side-brand{display:flex;align-items:center;gap:11px;padding:4px 8px 25px}
+.brand-icon{
+ width:43px;height:43px;border-radius:14px;
+ display:grid;place-items:center;font-size:23px;font-weight:bold;
+ color:white;background:linear-gradient(135deg,#718aff,#8d62e8);
+ box-shadow:0 7px 22px rgba(109,140,255,.3);
+}
+.side-brand strong{display:block;font-size:15px;direction:ltr;text-align:right}
+.side-brand small{display:block;font-size:11px;color:#8e9dbb}
+.side-label{font-size:11px;color:#71809e;padding:10px 12px}
+.side-nav{display:grid;gap:7px}
+.side-nav a{
+ display:flex;align-items:center;gap:12px;padding:12px;
+ color:#aebbd5;text-decoration:none;border-radius:11px;
+ font-size:13px;transition:.2s;border:1px solid transparent;
+}
+.side-nav a span{width:23px;text-align:center;font-size:18px;color:#91a6ff}
+.side-nav a:hover,.side-nav a.active{
+ color:#fff;background:linear-gradient(100deg,rgba(109,140,255,.2),rgba(109,140,255,.06));
+ border-color:rgba(130,153,255,.18);
+}
+.side-footer{
+ margin-top:auto;padding:14px 9px;color:#8190ad;font-size:11px;
+ border-top:1px solid rgba(130,153,210,.13)
+}
+.online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#38d69a;margin-left:7px;box-shadow:0 0 10px #38d69a}
+main{
+ max-width:1450px;width:calc(100% - 250px);
+ margin:30px 235px 30px 15px;
+}
+.panel{
+ background:linear-gradient(145deg,rgba(23,34,59,.96),rgba(16,25,45,.96));
+ border:1px solid rgba(132,153,207,.16);
+ border-radius:19px;padding:24px;margin-bottom:22px;
+ box-shadow:0 12px 35px rgba(0,0,0,.16);
+ transition:border-color .2s,transform .2s;
+}
+.panel:hover{border-color:rgba(130,153,255,.3)}
+.panel h2{font-size:18px;letter-spacing:-.3px}
+button{
+ border-radius:11px;padding:11px 17px;
+ background:linear-gradient(135deg,#718cff,#7768e8);
+ box-shadow:0 5px 15px rgba(109,140,255,.16);
+ transition:transform .18s,filter .18s;
+}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button.secondary{background:#293956;box-shadow:none}
+button.danger{background:linear-gradient(135deg,#b84c68,#913c61);box-shadow:none}
+button.success{background:linear-gradient(135deg,#1a9a70,#167b69)}
+input,textarea,select{
+ border-radius:11px;background:#0b1428;border:1px solid #344565;
+ transition:border-color .2s,box-shadow .2s;
+}
+input:focus,textarea:focus,select:focus{
+ outline:none;border-color:#8298ff;box-shadow:0 0 0 3px rgba(109,140,255,.12)
+}
+.article-item,.manager{
+ border:1px solid rgba(130,153,210,.12);
+ border-radius:13px;margin:9px 0;padding:15px;background:rgba(8,15,30,.35)
+}
+.article-info strong{font-size:14px;margin-bottom:5px}
+.tag{padding:4px 11px}
+#status{border:1px solid rgba(130,153,210,.13);background:rgba(8,15,30,.55)}
+#editor{border-color:#485c80;border-radius:0 0 12px 12px}
+.toolbar{border-color:#485c80;border-radius:12px 12px 0 0}
+.toolbar button{box-shadow:none}
+.preview{border:1px solid #dce3ef;border-radius:13px}
+#articleEditorPanel{scroll-margin-top:100px}
+#articlesPanel,#filesPanel,#managerPanel{scroll-margin-top:100px}
+@media(max-width:850px){
+ .sidebar{
+  position:relative;top:auto;bottom:auto;width:auto;
+  padding:10px 12px;border-left:0;border-bottom:1px solid rgba(130,153,210,.16)
+ }
+ .side-brand{display:none}
+ .side-label,.side-footer{display:none}
+ .side-nav{display:flex;overflow-x:auto;gap:6px}
+ .side-nav a{white-space:nowrap;padding:9px 12px;font-size:12px}
+ main{width:auto;margin:18px 12px}
+ header{position:relative}
+}
+@media(max-width:520px){
+ .panel{padding:15px;border-radius:15px}
+ .side-nav a{font-size:11px}
+ .side-nav a span{font-size:15px;width:auto}
+ header h1{font-size:18px}
+}
+
 </style>
 </head>
 <body>
@@ -64,14 +181,33 @@ label{display:block;font-size:13px;color:#c4cee2}
   </div>
 </header>
 
-<main>
+<aside class="sidebar">
+  <div class="side-brand">
+    <div class="brand-icon">T</div>
+    <div><strong>TechLearn</strong><small>مدیریت هوشمند</small></div>
+  </div>
+  <div class="side-label">منوی اصلی</div>
+  <nav class="side-nav">
+    <a href="#top" class="active"><span>⌂</span> نمای کلی</a>
+    <a href="#articlesPanel"><span>▤</span> مدیریت مقاله‌ها</a>
+    <a href="#articleEditorPanel"><span>✎</span> نوشتن مقاله</a>
+    <a href="#filesPanel"><span>▧</span> فایل‌های سایت</a>
+    <a href="#managerPanel"><span>♙</span> مدیریت مدیران</a>
+  </nav>
+  <div class="side-footer">
+    <span class="online-dot"></span>
+    سرویس مدیریت تک‌لرن
+  </div>
+</aside>
+
+<main id="top">
   <section class="panel">
     <h2>حساب مدیر</h2>
     <div id="profile" class="muted">در حال بررسی نشست ورود...</div>
     <div id="status" role="status">در حال اتصال به سرویس مدیریت...</div>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="articlesPanel">
     <div class="section-title">
       <h2>مدیریت مقاله‌ها</h2>
       <button id="newArticleBtn">＋ مقاله جدید</button>
@@ -154,7 +290,7 @@ label{display:block;font-size:13px;color:#c4cee2}
     </div>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="filesPanel">
     <h2>ویرایشگر فایل‌های سایت</h2>
     <p class="muted">برای فایل‌های مجاز در پوشه‌های articles، scratch و content.</p>
     <label for="filePath">مسیر فایل</label>
@@ -446,7 +582,7 @@ function makeArticlePage(title, summary, date, content) {
 .article-page{max-width:900px;margin:40px auto;padding:24px;background:#151d32;color:#edf2ff;border:1px solid #283653;border-radius:16px;line-height:2}
 .article-page h1{font-size:25px;margin-bottom:8px}
 .article-date{color:#a6b2ca;font-size:13px;margin-bottom:25px}
-.article-content{line-height:2.2;overflow-wrap:anywhere}
+.article-content{white-space:pre-wrap;line-height:2.2;overflow-wrap:anywhere}
 .article-content img{max-width:100%;height:auto;border-radius:10px}
 .article-content table{border-collapse:collapse;width:100%}
 .article-content td,.article-content th{border:1px solid #526078;padding:8px}
