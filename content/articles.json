@@ -9,15 +9,6 @@
       "path": "articles/article-5a5c57082a11578d.html",
       "status": "published",
       "date": "2026-10-26"
-    },
-    {
-      "id": "article-test",
-      "title": "تست",
-      "summary": "تست",
-      "category": "phone",
-      "path": "articles/test.html",
-      "status": "published",
-      "date": "2026-11-28"
     }
   ]
 }
