@@ -6,195 +6,730 @@
 <title>داشبورد مدیریت | تک‌لرن</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#edf2ff;font-family:Tahoma,Arial,sans-serif}
-header{padding:22px 5%;background:#151d32;border-bottom:1px solid #283653;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+body{margin:0;background:#0b1020;color:#edf2ff;font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+header{padding:20px 5%;background:#151d32;border-bottom:1px solid #283653;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
 h1{font-size:22px;margin:0}
-main{max-width:1100px;margin:35px auto;padding:0 18px}
-.panel{background:#151d32;border:1px solid #283653;border-radius:16px;padding:22px;margin-bottom:20px}
-h2{font-size:18px;margin-top:0}
+main{max-width:1250px;margin:28px auto;padding:0 16px}
+.panel{background:#151d32;border:1px solid #283653;border-radius:16px;padding:20px;margin-bottom:20px}
+h2{font-size:18px;margin:0 0 16px}
+h3{font-size:15px}
 small,.muted{color:#a6b2ca}
-button,input,textarea,select{font:inherit;border-radius:9px;padding:11px;border:1px solid #354463;background:#0b1428;color:#edf2ff}
+button,input,textarea,select{font:inherit;border-radius:9px;padding:10px 12px;border:1px solid #354463;background:#0b1428;color:#edf2ff}
 button{cursor:pointer;background:#6d8cff;border:0;font-weight:bold}
 button.secondary{background:#34415e}
 button.danger{background:#a83c53}
-input,textarea,select{width:100%;margin:8px 0 14px}
+button.success{background:#23865e}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,textarea,select{width:100%;margin:7px 0 14px}
 textarea{min-height:180px;resize:vertical;direction:ltr;text-align:left}
-.actions{display:flex;gap:10px;flex-wrap:wrap}
-#status{padding:12px;border-radius:10px;background:#101a30;margin-top:12px;line-height:1.8}
-.manager{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #283653;flex-wrap:wrap}
+label{display:block;font-size:13px;color:#c4cee2}
+.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+#status{padding:12px;border-radius:10px;background:#101a30;margin-top:12px;line-height:1.8;overflow-wrap:anywhere}
+.manager,.article-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #283653;flex-wrap:wrap}
+.article-item:last-child,.manager:last-child{border-bottom:0}
+.article-info{flex:1;min-width:180px}
+.article-info strong{display:block}
+.tag{display:inline-block;padding:2px 9px;border-radius:20px;background:#283653;color:#dce5ff;font-size:11px;margin:4px}
+.tag.published{background:#174b3a;color:#a8f0cf}
+.tag.draft{background:#59451e;color:#ffe0a0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:#0b1428;border:1px solid #354463;border-radius:10px 10px 0 0}
+.toolbar button{padding:7px 11px;background:#34415e;font-size:13px}
+#editor{min-height:300px;padding:18px;background:#f8fafc;color:#182033;border:1px solid #354463;border-radius:0 0 10px 10px;outline:none;line-height:2;direction:rtl;text-align:right}
+#editor:focus{border-color:#6d8cff}
+#editor img{max-width:100%;height:auto}
+#editor table{border-collapse:collapse;width:100%}
+#editor td,#editor th{border:1px solid #9aa5b8;padding:7px}
+.preview{background:#f8fafc;color:#182033;border-radius:10px;padding:20px;min-height:160px;line-height:2;overflow-wrap:anywhere}
+.preview img{max-width:100%;height:auto}
+.preview table{border-collapse:collapse;width:100%}
+.preview td,.preview th{border:1px solid #9aa5b8;padding:7px}
+.preview blockquote{border-right:4px solid #6d8cff;padding-right:12px;color:#526078}
+.preview pre{direction:ltr;text-align:left;background:#e5eaf2;padding:12px;overflow:auto}
+.hint{font-size:12px;color:#a6b2ca;margin-top:-8px;margin-bottom:12px}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 [hidden]{display:none!important}
+@media(max-width:750px){.grid2{grid-template-columns:1fr}header{padding:16px}main{margin:18px auto}.panel{padding:15px}}
 </style>
 </head>
 <body>
 <header>
-<h1>تک‌لرن | پنل مدیریت</h1>
-<div class="actions">
-<button class="secondary" id="refresh">تازه‌سازی</button>
-<button class="danger" id="logout">خروج</button>
-</div>
+  <div>
+    <h1>تک‌لرن | پنل مدیریت</h1>
+    <small>مدیریت محتوا و انتشار در وب‌سایت</small>
+  </div>
+  <div class="actions">
+    <button class="secondary" id="refreshBtn">بروزرسانی</button>
+    <button class="danger" id="logoutBtn">خروج از حساب</button>
+  </div>
 </header>
 
 <main>
-<section class="panel">
-<h2>حساب مدیر</h2>
-<div id="profile" class="muted">در حال بررسی...</div>
-<div id="status" role="status">در حال اتصال به سرور...</div>
-</section>
+  <section class="panel">
+    <h2>حساب مدیر</h2>
+    <div id="profile" class="muted">در حال بررسی نشست ورود...</div>
+    <div id="status" role="status">در حال اتصال به سرویس مدیریت...</div>
+  </section>
 
-<section class="panel">
-<h2>مدیریت محتوا</h2>
-<label for="filePath">مسیر فایل در GitHub</label>
-<input id="filePath" placeholder="articles/example.html">
-<div class="actions">
-<button id="loadFile" class="secondary">بارگذاری فایل</button>
-</div>
-<label for="content">محتوای فایل</label>
-<textarea id="content" spellcheck="false" placeholder="محتوای فایل انتخاب‌شده..."></textarea>
-<label for="commitMessage">توضیح تغییر</label>
-<input id="commitMessage" value="Update TechLearn content">
-<button id="saveFile">ذخیره در GitHub</button>
-<p class="muted">فقط مسیرهای articles/، scratch/ و content/ قابل ویرایش هستند. حداکثر حجم هر فایل ۱ مگابایت است.</p>
-</section>
+  <section class="panel">
+    <div class="section-title">
+      <h2>مدیریت مقاله‌ها</h2>
+      <button id="newArticleBtn">＋ مقاله جدید</button>
+    </div>
+    <p class="muted">مقاله‌ها را بنویس، پیش‌نویس ذخیره کن یا در سایت منتشر کن.</p>
+    <div id="articleList">در حال بارگذاری مقاله‌ها...</div>
+  </section>
 
-<section class="panel" id="managerPanel" hidden>
-<h2>مدیریت مدیران</h2>
-<label for="managerLogin">نام کاربری GitHub مدیر جدید</label>
-<input id="managerLogin" placeholder="GitHub username">
-<button id="addManager">افزودن مدیر</button>
-<div id="managerList"></div>
-</section>
+  <section class="panel" id="articleEditorPanel" hidden>
+    <div class="section-title">
+      <h2 id="editorHeading">نوشتن مقاله جدید</h2>
+      <button class="secondary" id="closeEditorBtn">بستن ویرایشگر</button>
+    </div>
+
+    <input type="hidden" id="articleId">
+    <div class="grid2">
+      <div>
+        <label for="articleTitle">عنوان مقاله</label>
+        <input id="articleTitle" maxlength="180" placeholder="عنوان مقاله را وارد کن">
+      </div>
+      <div>
+        <label for="articleSlug">شناسه انگلیسی مقاله (Slug)</label>
+        <input id="articleSlug" maxlength="100" dir="ltr" placeholder="مثلاً android-custom-rom">
+        <div class="hint">فقط حروف انگلیسی کوچک، عدد و خط تیره استفاده کن.</div>
+      </div>
+      <div>
+        <label for="articleCategory">دسته‌بندی</label>
+        <select id="articleCategory">
+          <option value="android">آموزش اندروید</option>
+          <option value="phone" selected>آموزش گوشی</option>
+          <option value="computer">کامپیوتر</option>
+          <option value="windows">ویندوز</option>
+          <option value="linux">لینوکس</option>
+        </select>
+      </div>
+      <div>
+        <label for="articleStatus">وضعیت مقاله</label>
+        <select id="articleStatus">
+          <option value="draft">پیش‌نویس</option>
+          <option value="published">انتشار در سایت</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="articleSummary">توضیح کوتاه مقاله</label>
+    <textarea id="articleSummary" rows="3" style="direction:rtl;text-align:right;min-height:75px" maxlength="350" placeholder="خلاصه‌ای برای نمایش در صفحه اصلی بنویس..."></textarea>
+
+    <label for="articleDate">تاریخ مقاله</label>
+    <input id="articleDate" type="date">
+
+    <h3>محتوای مقاله</h3>
+    <div class="toolbar" aria-label="ابزارهای ویرایش">
+      <button type="button" data-cmd="bold"><b>ضخیم</b></button>
+      <button type="button" data-cmd="italic"><i>مورب</i></button>
+      <button type="button" data-cmd="underline"><u>زیرخط</u></button>
+      <button type="button" data-cmd="formatBlock" data-value="h2">تیتر ۲</button>
+      <button type="button" data-cmd="formatBlock" data-value="h3">تیتر ۳</button>
+      <button type="button" data-cmd="insertUnorderedList">فهرست نقطه‌ای</button>
+      <button type="button" data-cmd="insertOrderedList">فهرست شماره‌ای</button>
+      <button type="button" id="quoteBtn">نقل‌قول</button>
+      <button type="button" id="linkBtn">افزودن لینک</button>
+      <button type="button" id="imageBtn">افزودن تصویر</button>
+      <button type="button" id="codeBtn">بلوک کد</button>
+      <button type="button" id="tableBtn">جدول</button>
+      <button type="button" data-cmd="undo">واگرد</button>
+      <button type="button" data-cmd="redo">بازانجام</button>
+    </div>
+    <div id="editor" contenteditable="true" role="textbox" aria-label="متن مقاله" aria-multiline="true">
+      <p>متن مقاله را از اینجا بنویس...</p>
+    </div>
+    <div class="hint">برای درج تصویر، نشانی اینترنتی مستقیم تصویر را وارد کن. از درج اطلاعات محرمانه در مقاله خودداری کن.</div>
+
+    <h3>پیش‌نمایش زنده</h3>
+    <div id="preview" class="preview">پیش‌نمایش مقاله اینجا نمایش داده می‌شود.</div>
+
+    <div class="actions" style="margin-top:16px">
+      <button id="saveArticleBtn">ذخیره مقاله</button>
+      <button class="success" id="publishArticleBtn">ذخیره و انتشار</button>
+      <button class="secondary" id="cancelArticleBtn">انصراف</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>ویرایشگر فایل‌های سایت</h2>
+    <p class="muted">برای فایل‌های مجاز در پوشه‌های articles، scratch و content.</p>
+    <label for="filePath">مسیر فایل</label>
+    <input id="filePath" dir="ltr" placeholder="مثلاً content/articles.json">
+    <div class="actions">
+      <button id="loadFileBtn">بارگذاری فایل</button>
+      <button id="saveFileBtn">ذخیره فایل</button>
+    </div>
+    <label for="fileContent">محتوای فایل</label>
+    <textarea id="fileContent" spellcheck="false" placeholder="محتوای فایل پس از بارگذاری اینجا نمایش داده می‌شود..."></textarea>
+  </section>
+
+  <section class="panel" id="managerPanel" hidden>
+    <h2>مدیریت مدیران</h2>
+    <p class="muted">افزودن یا حذف مدیران فقط در اختیار مدیر اصلی است.</p>
+    <label for="managerLogin">نام کاربری GitHub مدیر جدید</label>
+    <input id="managerLogin" dir="ltr" placeholder="GitHub username">
+    <div class="actions">
+      <button id="addManagerBtn">افزودن مدیر</button>
+      <button class="secondary" id="reloadManagersBtn">بارگذاری مدیران</button>
+    </div>
+    <div id="managerList"></div>
+  </section>
 </main>
 
 <script>
-const API="https://techlearn-admin-api.parhammiri98.workers.dev";
-let csrf="";
-let currentUser=null;
+"use strict";
 
-const $=id=>document.getElementById(id);
-function show(message){$("status").textContent=message}
+const API = "https://techlearn-admin-api.parhammiri98.workers.dev";
+let csrf = "";
+let currentUser = null;
+let articleIndex = {version:1, articles:[]};
+let editingOriginalPath = "";
 
-async function api(path,options={}){
-  const headers={...(options.headers||{})};
-  if(options.body){
-    headers["Content-Type"]="application/json";
-    headers["X-CSRF-Token"]=csrf;
+const $ = id => document.getElementById(id);
+
+function show(message) {
+  $("status").textContent = message;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+function validPath(path) {
+  return /^(articles|scratch|content)\/[a-zA-Z0-9._/-]+$/.test(path) &&
+         !path.includes("..") &&
+         !path.startsWith("/");
+}
+
+async function api(path, options = {}) {
+  const headers = new Headers(options.headers || {});
+  if (options.body !== undefined) {
+    headers.set("Content-Type", "application/json");
+    if (csrf) headers.set("X-CSRF-Token", csrf);
   }
-  const response=await fetch(API+path,{
-    ...options,headers,credentials:"include"
+  const response = await fetch(API + path, {
+    ...options,
+    headers,
+    credentials: "include"
   });
-  const type=response.headers.get("content-type")||"";
-  const data=type.includes("application/json")?await response.json():await response.text();
-  if(!response.ok){
-    const message=typeof data==="object"?(data.error||"خطای سرور"):data;
-    throw new Error(message||"درخواست ناموفق بود");
+  const raw = await response.text();
+  let data = {};
+  try { data = raw ? JSON.parse(raw) : {}; }
+  catch { data = {message:raw}; }
+  if (!response.ok) {
+    throw new Error(data.error || data.message || ("خطای سرور: " + response.status));
   }
   return data;
 }
 
-async function init(){
-  try{
-    const data=await api("/api/me");
-    if(!data.authenticated||!data.user)throw new Error("نشست معتبر نیست");
-    currentUser=data.user;
-    csrf=data.csrf;
-    $("profile").textContent=`${currentUser.login} — ${currentUser.role==="owner"?"مدیر اصلی":"مدیر"}`;
-    if(currentUser.role==="owner"){
-      $("managerPanel").hidden=false;
-      await loadManagers();
+async function getFile(path) {
+  if (!validPath(path)) throw new Error("مسیر فایل مجاز نیست.");
+  const response = await fetch(API + "/api/file?path=" + encodeURIComponent(path), {
+    credentials:"include",
+    cache:"no-store"
+  });
+  const content = await response.text();
+  if (!response.ok) throw new Error(content || ("خطای دریافت فایل: " + response.status));
+  return content;
+}
+
+async function putFile(path, content, message) {
+  if (!validPath(path)) throw new Error("مسیر فایل مجاز نیست.");
+  return api("/api/file", {
+    method:"PUT",
+    body:JSON.stringify({path, content, message})
+  });
+}
+
+async function init() {
+  try {
+    const data = await api("/api/me");
+    if (!data.authenticated) {
+      location.href = "./";
+      return;
     }
+    currentUser = data.user;
+    csrf = data.csrf || "";
+    $("profile").textContent =
+      (currentUser.login || "مدیر") + " — " +
+      (currentUser.role === "owner" ? "مدیر اصلی" : "مدیر");
+    if (currentUser.role === "owner") {
+      $("managerPanel").hidden = false;
+      loadManagers().catch(error => show("خطا در بارگذاری مدیران: " + error.message));
+    }
+    await loadArticleIndex();
     show("ورود موفق بود. پنل مدیریت آماده است.");
-  }catch(error){
-    show("خطا: "+error.message+" — لطفاً دوباره وارد شوید.");
-    setTimeout(()=>location.replace("./index.html"),1800);
+  } catch (error) {
+    show("خطا در اتصال یا اعتبارسنجی ورود: " + error.message);
   }
 }
 
-async function loadFile(){
-  const path=$("filePath").value.trim();
-  if(!path) return show("مسیر فایل را وارد کنید.");
-  try{
-    const response=await fetch(API+"/api/file?path="+encodeURIComponent(path),{
-      credentials:"include"
-    });
-    if(!response.ok){
-      const data=await response.json();
-      throw new Error(data.error||"بارگذاری ناموفق بود");
+async function loadArticleIndex() {
+  try {
+    const raw = await getFile("content/articles.json");
+    const parsed = JSON.parse(raw);
+    articleIndex = {
+      version:1,
+      articles:Array.isArray(parsed.articles) ? parsed.articles : []
+    };
+  } catch (error) {
+    if (String(error.message).includes("404")) {
+      articleIndex = {version:1,articles:[]};
+    } else {
+      throw error;
     }
-    $("content").value=await response.text();
-    show("فایل با موفقیت بارگذاری شد.");
-  }catch(error){show("خطا: "+error.message)}
+  }
+  renderArticleList();
 }
 
-async function saveFile(){
-  const path=$("filePath").value.trim();
-  if(!path)return show("مسیر فایل را وارد کنید.");
-  try{
-    const result=await api("/api/file",{
-      method:"PUT",
-      body:JSON.stringify({
-        path,
-        content:$("content").value,
-        message:$("commitMessage").value
-      })
-    });
-    show("ذخیره موفق بود. شاخه: "+result.branch+" | Commit: "+(result.commit||"ثبت شد"));
-  }catch(error){show("خطا در ذخیره: "+error.message)}
+function renderArticleList() {
+  const list = $("articleList");
+  list.replaceChildren();
+  if (!articleIndex.articles.length) {
+    list.textContent = "هنوز مقاله‌ای در فهرست ثبت نشده است.";
+    return;
+  }
+
+  articleIndex.articles.forEach(article => {
+    const item = document.createElement("div");
+    item.className = "article-item";
+
+    const info = document.createElement("div");
+    info.className = "article-info";
+
+    const title = document.createElement("strong");
+    title.textContent = article.title || "بدون عنوان";
+
+    const details = document.createElement("small");
+    details.textContent = (article.date || "") + " | " + (article.category || "");
+
+    const status = document.createElement("span");
+    status.className = "tag " + (article.status === "published" ? "published" : "draft");
+    status.textContent = article.status === "published" ? "منتشرشده" : "پیش‌نویس";
+
+    info.append(title, details, status);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const edit = document.createElement("button");
+    edit.className = "secondary";
+    edit.textContent = "ویرایش";
+    edit.addEventListener("click", () => editArticle(article.id));
+
+    const remove = document.createElement("button");
+    remove.className = "danger";
+    remove.textContent = "حذف از فهرست";
+    remove.addEventListener("click", () => removeArticle(article.id));
+
+    actions.append(edit, remove);
+    item.append(info, actions);
+    list.append(item);
+  });
 }
 
-async function loadManagers(){
-  try{
-    const data=await api("/api/managers");
-    $("managerList").replaceChildren();
-    if(!data.managers.length){
-      $("managerList").textContent="هنوز مدیری اضافه نشده است.";
-      return;
+function openNewArticle() {
+  $("articleEditorPanel").hidden = false;
+  $("editorHeading").textContent = "نوشتن مقاله جدید";
+  $("articleId").value = "";
+  $("articleTitle").value = "";
+  $("articleSlug").value = "";
+  $("articleSummary").value = "";
+  $("articleCategory").value = "phone";
+  $("articleStatus").value = "draft";
+  $("articleDate").value = new Date().toISOString().slice(0,10);
+  $("editor").innerHTML = "<p>متن مقاله را از اینجا بنویس...</p>";
+  editingOriginalPath = "";
+  updatePreview();
+  $("articleEditorPanel").scrollIntoView({behavior:"smooth"});
+}
+
+async function editArticle(id) {
+  const article = articleIndex.articles.find(item => item.id === id);
+  if (!article) return;
+  try {
+    const raw = await getFile(article.path);
+    const doc = new DOMParser().parseFromString(raw, "text/html");
+    const body = doc.querySelector(".article-content");
+    $("articleEditorPanel").hidden = false;
+    $("editorHeading").textContent = "ویرایش مقاله";
+    $("articleId").value = article.id || "";
+    $("articleTitle").value = article.title || "";
+    $("articleSlug").value = article.path.replace(/^articles\//,"").replace(/\.html$/,"");
+    $("articleSummary").value = article.summary || "";
+    $("articleCategory").value = article.category || "phone";
+    $("articleStatus").value = article.status || "draft";
+    $("articleDate").value = article.date || new Date().toISOString().slice(0,10);
+    $("editor").innerHTML = body ? body.innerHTML : "<p></p>";
+    editingOriginalPath = article.path;
+    updatePreview();
+    $("articleEditorPanel").scrollIntoView({behavior:"smooth"});
+  } catch (error) {
+    show("بارگذاری مقاله ناموفق بود: " + error.message);
+  }
+}
+
+function sanitizeArticleHTML(input) {
+  const allowed = new Set([
+    "P","BR","H2","H3","H4","STRONG","B","EM","I","U",
+    "UL","OL","LI","BLOCKQUOTE","PRE","CODE","A","IMG",
+    "TABLE","THEAD","TBODY","TR","TH","TD","HR","DIV","SPAN"
+  ]);
+  const doc = new DOMParser().parseFromString(String(input), "text/html");
+
+  function clean(node) {
+    let output = "";
+    for (const child of node.childNodes) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        output += escapeHTML(child.nodeValue);
+        continue;
+      }
+      if (child.nodeType !== Node.ELEMENT_NODE) continue;
+
+      const tag = child.tagName;
+      if (!allowed.has(tag)) {
+        output += clean(child);
+        continue;
+      }
+
+      if (tag === "IMG") {
+        const src = child.getAttribute("src") || "";
+        try {
+          const url = new URL(src, location.href);
+          if (!["http:","https:"].includes(url.protocol)) continue;
+          output += '<img src="' + escapeHTML(url.href) +
+            '" alt="' + escapeHTML(child.getAttribute("alt") || "") + '" loading="lazy">';
+        } catch {}
+        continue;
+      }
+
+      let attrs = "";
+      if (tag === "A") {
+        const href = child.getAttribute("href") || "";
+        try {
+          const url = new URL(href, location.href);
+          if (["http:","https:"].includes(url.protocol)) {
+            attrs = ' href="' + escapeHTML(url.href) + '" rel="noopener noreferrer" target="_blank"';
+          }
+        } catch {}
+      }
+
+      output += "<" + tag.toLowerCase() + attrs + ">" +
+        clean(child) + "</" + tag.toLowerCase() + ">";
     }
-    data.managers.forEach(manager=>{
-      const row=document.createElement("div");
-      row.className="manager";
-      const name=document.createElement("span");
-      name.textContent=manager.login+" — "+manager.id;
-      const remove=document.createElement("button");
-      remove.className="danger";
-      remove.textContent="حذف مدیر";
-      remove.addEventListener("click",()=>removeManager(manager.id));
-      row.append(name,remove);
-      $("managerList").append(row);
-    });
-  }catch(error){show("خطا در دریافت مدیران: "+error.message)}
+    return output;
+  }
+
+  return clean(doc.body);
 }
 
-async function addManager(){
-  const login=$("managerLogin").value.trim();
-  if(!login)return show("نام کاربری GitHub را وارد کنید.");
-  try{
-    await api("/api/managers",{
+function updatePreview() {
+  $("preview").innerHTML = sanitizeArticleHTML($("editor").innerHTML);
+}
+
+function makeArticlePage(title, summary, date, content) {
+  return `<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="${escapeHTML(summary)}">
+<title>${escapeHTML(title)} | تک‌لرن</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+.article-page{max-width:900px;margin:40px auto;padding:24px;background:#151d32;color:#edf2ff;border:1px solid #283653;border-radius:16px;line-height:2}
+.article-page h1{font-size:25px;margin-bottom:8px}
+.article-date{color:#a6b2ca;font-size:13px;margin-bottom:25px}
+.article-content{line-height:2.2;overflow-wrap:anywhere}
+.article-content img{max-width:100%;height:auto;border-radius:10px}
+.article-content table{border-collapse:collapse;width:100%}
+.article-content td,.article-content th{border:1px solid #526078;padding:8px}
+.article-content blockquote{border-right:4px solid #6d8cff;padding-right:14px;color:#c4cee2}
+.article-content pre{direction:ltr;text-align:left;background:#0b1428;padding:14px;border-radius:8px;overflow:auto}
+.back-link{display:inline-block;margin-top:24px;color:#9eb3ff}
+</style>
+</head>
+<body>
+<main class="article-page">
+<h1>${escapeHTML(title)}</h1>
+<div class="article-date">${escapeHTML(date)}</div>
+<div class="article-content">${content}</div>
+<a class="back-link" href="../index.html">بازگشت به تک‌لرن</a>
+</main>
+</body>
+</html>`;
+}
+
+async function saveArticle(forcePublish = false) {
+  const title = $("articleTitle").value.trim();
+  const summary = $("articleSummary").value.trim();
+  const slug = $("articleSlug").value.trim().toLowerCase();
+  const category = $("articleCategory").value;
+  const status = forcePublish ? "published" : $("articleStatus").value;
+  const date = $("articleDate").value || new Date().toISOString().slice(0,10);
+
+  if (!title || !summary) {
+    show("عنوان و توضیح کوتاه مقاله را وارد کن.");
+    return;
+  }
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    show("شناسه مقاله باید انگلیسی و شامل حروف کوچک، عدد و خط تیره باشد.");
+    return;
+  }
+
+  const content = sanitizeArticleHTML($("editor").innerHTML);
+  if (!content.trim() || content.replace(/<[^>]*>/g,"").trim().length < 2) {
+    show("متن مقاله خالی است.");
+    return;
+  }
+
+  const path = "articles/" + slug + ".html";
+  const existingId = $("articleId").value;
+  const id = existingId || ("article-" + slug);
+
+  if (articleIndex.articles.some(item => item.path === path && item.id !== existingId)) {
+    show("این شناسه قبلاً برای مقاله دیگری استفاده شده است.");
+    return;
+  }
+
+  const article = {
+    id,
+    title,
+    summary,
+    category,
+    path,
+    status,
+    date
+  };
+
+  $("saveArticleBtn").disabled = true;
+  $("publishArticleBtn").disabled = true;
+
+  try {
+    await putFile(path, makeArticlePage(title, summary, date, content),
+      "Create or update TechLearn article");
+
+    const nextArticles = articleIndex.articles.filter(item =>
+      item.id !== id && item.path !== editingOriginalPath
+    );
+    nextArticles.push(article);
+
+    await putFile("content/articles.json",
+      JSON.stringify({version:1,articles:nextArticles}, null, 2),
+      "Update TechLearn article index");
+
+    articleIndex = {version:1,articles:nextArticles};
+    renderArticleList();
+    $("articleId").value = id;
+    editingOriginalPath = path;
+    $("articleSlug").value = slug;
+    show(status === "published"
+      ? "مقاله ذخیره و برای نمایش در سایت منتشر شد."
+      : "مقاله به‌صورت پیش‌نویس ذخیره شد.");
+  } catch (error) {
+    show("ذخیره کامل نشد: " + error.message +
+      " اگر فایل مقاله ذخیره شده باشد، ممکن است لازم باشد فهرست مقاله‌ها دوباره ذخیره شود.");
+  } finally {
+    $("saveArticleBtn").disabled = false;
+    $("publishArticleBtn").disabled = false;
+  }
+}
+
+async function removeArticle(id) {
+  const article = articleIndex.articles.find(item => item.id === id);
+  if (!article) return;
+  if (!confirm("این مقاله از فهرست سایت حذف شود؟ فایل اصلی مقاله دست‌نخورده باقی می‌ماند.")) return;
+
+  try {
+    const nextArticles = articleIndex.articles.filter(item => item.id !== id);
+    await putFile("content/articles.json",
+      JSON.stringify({version:1,articles:nextArticles}, null, 2),
+      "Remove article from TechLearn index");
+    articleIndex = {version:1,articles:nextArticles};
+    renderArticleList();
+    show("مقاله از فهرست سایت حذف شد. فایل HTML آن برای جلوگیری از حذف ناخواسته باقی ماند.");
+  } catch (error) {
+    show("حذف از فهرست ناموفق بود: " + error.message);
+  }
+}
+
+async function loadFile() {
+  const path = $("filePath").value.trim();
+  try {
+    $("fileContent").value = await getFile(path);
+    show("فایل بارگذاری شد: " + path);
+  } catch (error) {
+    show("خطا در بارگذاری فایل: " + error.message);
+  }
+}
+
+async function saveFile() {
+  const path = $("filePath").value.trim();
+  try {
+    await putFile(path, $("fileContent").value, "Update TechLearn file from dashboard");
+    show("فایل ذخیره شد: " + path);
+    if (path === "content/articles.json") await loadArticleIndex();
+  } catch (error) {
+    show("خطا در ذخیره فایل: " + error.message);
+  }
+}
+
+async function loadManagers() {
+  const data = await api("/api/managers");
+  const list = $("managerList");
+  list.replaceChildren();
+  const managers = Array.isArray(data.managers) ? data.managers : [];
+
+  if (!managers.length) {
+    list.textContent = "مدیر دیگری ثبت نشده است.";
+    return;
+  }
+
+  managers.forEach(manager => {
+    const row = document.createElement("div");
+    row.className = "manager";
+
+    const name = document.createElement("span");
+    name.textContent = manager.login || manager.username || String(manager.id || "مدیر");
+
+    const remove = document.createElement("button");
+    remove.className = "danger";
+    remove.textContent = "حذف مدیر";
+    remove.addEventListener("click", () => removeManager(manager.id));
+
+    row.append(name, remove);
+    list.append(row);
+  });
+}
+
+async function addManager() {
+  const login = $("managerLogin").value.trim();
+  if (!login) {
+    show("نام کاربری GitHub را وارد کن.");
+    return;
+  }
+  try {
+    await api("/api/managers", {
       method:"POST",
       body:JSON.stringify({action:"add",login})
     });
-    $("managerLogin").value="";
+    $("managerLogin").value = "";
     await loadManagers();
     show("مدیر با موفقیت اضافه شد.");
-  }catch(error){show("خطا: "+error.message)}
+  } catch (error) {
+    show("افزودن مدیر ناموفق بود: " + error.message);
+  }
 }
 
-async function removeManager(id){
-  if(!confirm("این مدیر حذف شود؟"))return;
-  try{
-    await api("/api/managers",{
+async function removeManager(id) {
+  if (!confirm("از حذف این مدیر مطمئنی؟")) return;
+  try {
+    await api("/api/managers", {
       method:"POST",
       body:JSON.stringify({action:"remove",id})
     });
     await loadManagers();
     show("مدیر حذف شد.");
-  }catch(error){show("خطا: "+error.message)}
+  } catch (error) {
+    show("حذف مدیر ناموفق بود: " + error.message);
+  }
 }
 
-$("loadFile").addEventListener("click",loadFile);
-$("saveFile").addEventListener("click",saveFile);
-$("addManager").addEventListener("click",addManager);
-$("refresh").addEventListener("click",init);
-$("logout").addEventListener("click",()=>location.href=API+"/auth/logout");
+document.querySelectorAll("[data-cmd]").forEach(button => {
+  button.addEventListener("click", () => {
+    $("editor").focus();
+    const command = button.dataset.cmd;
+    const value = button.dataset.value || null;
+    document.execCommand(command, false, value);
+    updatePreview();
+  });
+});
+
+$("quoteBtn").addEventListener("click", () => {
+  $("editor").focus();
+  document.execCommand("formatBlock", false, "blockquote");
+  updatePreview();
+});
+
+$("linkBtn").addEventListener("click", () => {
+  const url = prompt("نشانی لینک را وارد کن (با https://):");
+  if (!url) return;
+  try {
+    const parsed = new URL(url);
+    if (!["http:","https:"].includes(parsed.protocol)) throw new Error();
+    $("editor").focus();
+    document.execCommand("createLink", false, parsed.href);
+    updatePreview();
+  } catch {
+    show("نشانی لینک معتبر نیست.");
+  }
+});
+
+$("imageBtn").addEventListener("click", () => {
+  const url = prompt("نشانی مستقیم تصویر را وارد کن:");
+  if (!url) return;
+  try {
+    const parsed = new URL(url);
+    if (!["http:","https:"].includes(parsed.protocol)) throw new Error();
+    $("editor").focus();
+    document.execCommand("insertHTML", false,
+      '<img src="' + escapeHTML(parsed.href) + '" alt="تصویر مقاله">');
+    updatePreview();
+  } catch {
+    show("نشانی تصویر معتبر نیست.");
+  }
+});
+
+$("codeBtn").addEventListener("click", () => {
+  const code = prompt("کد موردنظر را وارد کن:");
+  if (code === null) return;
+  $("editor").focus();
+  document.execCommand("insertHTML", false,
+    "<pre><code>" + escapeHTML(code) + "</code></pre><p></p>");
+  updatePreview();
+});
+
+$("tableBtn").addEventListener("click", () => {
+  $("editor").focus();
+  document.execCommand("insertHTML", false,
+    "<table><tbody><tr><td>عنوان</td><td>توضیح</td></tr><tr><td>مقدار</td><td>مقدار</td></tr></tbody></table><p></p>");
+  updatePreview();
+});
+
+$("editor").addEventListener("input", updatePreview);
+$("newArticleBtn").addEventListener("click", openNewArticle);
+$("closeEditorBtn").addEventListener("click", () => $("articleEditorPanel").hidden = true);
+$("cancelArticleBtn").addEventListener("click", () => $("articleEditorPanel").hidden = true);
+$("saveArticleBtn").addEventListener("click", () => saveArticle(false));
+$("publishArticleBtn").addEventListener("click", () => saveArticle(true));
+$("loadFileBtn").addEventListener("click", loadFile);
+$("saveFileBtn").addEventListener("click", saveFile);
+$("addManagerBtn").addEventListener("click", addManager);
+$("reloadManagersBtn").addEventListener("click", () =>
+  loadManagers().then(() => show("فهرست مدیران بروزرسانی شد."))
+    .catch(error => show(error.message))
+);
+$("refreshBtn").addEventListener("click", async () => {
+  try {
+    await loadArticleIndex();
+    if (currentUser && currentUser.role === "owner") await loadManagers();
+    show("اطلاعات پنل بروزرسانی شد.");
+  } catch (error) {
+    show("خطا در بروزرسانی: " + error.message);
+  }
+});
+$("logoutBtn").addEventListener("click", async () => {
+  try {
+    await api("/auth/logout", {method:"POST"});
+  } catch {}
+  location.href = "./";
+});
 
 init();
 </script>

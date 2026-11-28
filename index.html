@@ -172,15 +172,24 @@
 </footer>
 
 <script>
-(() => {
+(async () => {
     const search = document.getElementById('articleSearch');
-    const cards = [...document.querySelectorAll('#articleGrid .article-card')];
+    const grid = document.getElementById('articleGrid');
     const filters = [...document.querySelectorAll('.category-card[data-filter]')];
     const noResults = document.getElementById('noResults');
     let activeCategory = 'all';
 
+    const categoryNames = {
+        phone: 'آموزش گوشی',
+        android: 'آموزش اندروید',
+        computer: 'آموزش کامپیوتر',
+        windows: 'آموزش ویندوز',
+        linux: 'آموزش لینوکس'
+    };
+
     function filterArticles() {
         const query = search.value.trim().toLocaleLowerCase('fa');
+        const cards = [...grid.querySelectorAll('.article-card')];
         let visible = 0;
 
         cards.forEach(card => {
@@ -189,7 +198,6 @@
                 card.dataset.category === activeCategory;
             const textMatch = card.textContent.toLocaleLowerCase('fa').includes(query);
             const show = categoryMatch && textMatch;
-
             card.hidden = !show;
             if (show) visible++;
         });
@@ -197,14 +205,58 @@
         noResults.style.display = visible ? 'none' : 'block';
     }
 
-    search.addEventListener('input', filterArticles);
+    function createCard(article) {
+        const card = document.createElement('article');
+        card.className = 'article-card';
+        card.dataset.category = article.category || '';
 
+        const title = document.createElement('h3');
+        title.textContent = article.title || 'بدون عنوان';
+
+        const category = document.createElement('span');
+        category.className = 'article-category';
+        category.textContent = categoryNames[article.category] || 'آموزش';
+
+        const summary = document.createElement('p');
+        summary.textContent = article.summary || '';
+
+        const link = document.createElement('a');
+        link.className = 'read-more';
+        link.href = article.path;
+        link.textContent = 'مطالعه آموزش ←';
+
+        card.append(title, category, summary, link);
+        return card;
+    }
+
+    try {
+        const response = await fetch('content/articles.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error('فهرست مقاله‌ها در دسترس نیست');
+
+        const data = await response.json();
+        if (!Array.isArray(data.articles)) throw new Error('ساختار فهرست مقاله‌ها معتبر نیست');
+
+        const published = data.articles.filter(article =>
+            article.status === 'published' &&
+            typeof article.path === 'string' &&
+            article.path.startsWith('articles/') &&
+            !article.path.includes('..')
+        );
+
+        grid.replaceChildren(...published.map(createCard));
+    } catch (error) {
+        console.error('TechLearn articles:', error);
+    }
+
+    search.addEventListener('input', filterArticles);
     filters.forEach(link => {
         link.addEventListener('click', () => {
             activeCategory = link.dataset.filter;
             filterArticles();
         });
     });
+
+    filterArticles();
 })();
 </script>
 </body>
