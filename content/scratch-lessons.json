@@ -1,14 +1,4 @@
 {
   "version": 1,
-  "lessons": [
-    {
-      "id": "scratch-test",
-      "title": "تست",
-      "summary": "تست",
-      "level": "beginner",
-      "path": "scratch/lessons/test.html",
-      "status": "published",
-      "date": "2026-11-28"
-    }
-  ]
+  "lessons": []
 }
