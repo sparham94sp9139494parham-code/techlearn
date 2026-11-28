@@ -72,56 +72,10 @@
         </div>
     </div>
 
-    <div class="article-grid">
-        <article class="article-card lesson-card">
-            <span class="lesson-number">۱</span>
-            <h3>آشنایی با محیط اسکرچ</h3>
-            <p>معرفی صحنه، شخصیت‌ها، بخش کدنویسی، بلوک‌ها و روش ساخت اولین پروژه.</p>
-            <span class="lesson-level">مقدماتی</span>
-        </article>
-
-        <article class="article-card lesson-card">
-            <span class="lesson-number">۲</span>
-            <h3>حرکت دادن شخصیت‌ها</h3>
-            <p>کار با بلوک‌های حرکت، جهت، مختصات و ساخت کنترل ساده برای شخصیت.</p>
-            <span class="lesson-level">مقدماتی</span>
-        </article>
-
-        <article class="article-card lesson-card">
-            <span class="lesson-number">۳</span>
-            <h3>ظاهر و صدا</h3>
-            <p>تغییر لباس شخصیت، استفاده از پس‌زمینه، پخش صدا و ساخت جلوه‌های ساده.</p>
-            <span class="lesson-level">مقدماتی</span>
-        </article>
-
-        <article class="article-card lesson-card">
-            <span class="lesson-number">۴</span>
-            <h3>رویدادها و پیام‌ها</h3>
-            <p>اجرای کد با کلیک، فشردن کلید و ارسال پیام بین شخصیت‌های پروژه.</p>
-            <span class="lesson-level">متوسط</span>
-        </article>
-
-        <article class="article-card lesson-card">
-            <span class="lesson-number">۵</span>
-            <h3>شرط‌ها و حلقه‌ها</h3>
-            <p>آشنایی با اگر، تکرار و تا وقتی؛ ابزارهایی برای ساخت رفتارهای هوشمند.</p>
-            <span class="lesson-level">متوسط</span>
-        </article>
-
-        <article class="article-card lesson-card">
-            <span class="lesson-number">۶</span>
-            <h3>ساخت اولین بازی</h3>
-            <p>ترکیب حرکت، امتیاز، برخورد و قوانین بازی برای ساخت یک بازی ساده.</p>
-            <span class="lesson-level">پروژه عملی</span>
-        </article>
-
-        <article class="article-card lesson-card">
-            <span class="lesson-number">۷</span>
-            <h3>ساخت انیمیشن</h3>
-            <p>جان‌بخشی به شخصیت‌ها با تغییر لباس، حرکت، زمان‌بندی و صدا.</p>
-            <span class="lesson-level">پروژه عملی</span>
-        </article>
+    <div class="article-grid" id="scratchLessonGrid">
+        <p>در حال بارگذاری آموزش‌ها...</p>
     </div>
+
 
     <div class="scratch-note">
         <strong>🎯 تمرین عملی:</strong>
@@ -137,5 +91,67 @@
     <p>© تمامی حقوق برای تک‌لرن محفوظ است.</p>
     <p style="margin-top:8px"><a href="../index.html">بازگشت به صفحهٔ اصلی</a></p>
 </footer>
+
+<script>
+(async function loadScratchLessons() {
+  const grid = document.getElementById("scratchLessonGrid");
+  const levelNames = {
+    beginner:"مقدماتی",
+    intermediate:"متوسط",
+    project:"پروژه عملی"
+  };
+
+  try {
+    const response = await fetch("../content/scratch-lessons.json", {
+      cache:"no-store"
+    });
+    if (!response.ok) throw new Error("فهرست آموزش‌ها دریافت نشد.");
+    const data = await response.json();
+    const lessons = Array.isArray(data.lessons)
+      ? data.lessons.filter(item => item.status === "published")
+      : [];
+
+    grid.replaceChildren();
+
+    if (!lessons.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "هنوز آموزش منتشرشده‌ای وجود ندارد.";
+      grid.append(empty);
+      return;
+    }
+
+    lessons.forEach((lesson, index) => {
+      const card = document.createElement("article");
+      card.className = "article-card lesson-card";
+
+      const number = document.createElement("span");
+      number.className = "lesson-number";
+      number.textContent = String(index + 1);
+
+      const title = document.createElement("h3");
+      title.textContent = lesson.title || "آموزش اسکرچ";
+
+      const summary = document.createElement("p");
+      summary.textContent = lesson.summary || "";
+
+      const level = document.createElement("span");
+      level.className = "lesson-level";
+      level.textContent = levelNames[lesson.level] || "مقدماتی";
+
+      const link = document.createElement("a");
+      link.className = "read-more";
+      link.textContent = "مطالعه آموزش ←";
+      link.href = lesson.path.replace(/^scratch\//, "");
+
+      card.append(number, title, summary, level, link);
+      grid.append(card);
+    });
+  } catch (error) {
+    grid.textContent = "بارگذاری آموزش‌ها با مشکل روبه‌رو شد. لطفاً بعداً دوباره تلاش کن.";
+    console.error(error);
+  }
+})();
+</script>
+
 </body>
 </html>

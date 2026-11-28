@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "lessons": [
+    {
+      "id": "scratch-1",
+      "title": "آشنایی با محیط اسکرچ",
+      "summary": "معرفی صحنه، شخصیت‌ها، بخش کدنویسی، بلوک‌ها و روش ساخت اولین پروژه.",
+      "level": "beginner",
+      "path": "scratch/lessons/scratch-introduction.html",
+      "status": "published",
+      "date": "2026-11-28"
+    },
+    {
+      "id": "scratch-2",
+      "title": "حرکت دادن شخصیت‌ها",
+      "summary": "کار با بلوک‌های حرکت، جهت، مختصات و ساخت کنترل ساده برای شخصیت.",
+      "level": "beginner",
+      "path": "scratch/lessons/scratch-movement.html",
+      "status": "published",
+      "date": "2026-11-28"
+    },
+    {
+      "id": "scratch-3",
+      "title": "ظاهر و صدا",
+      "summary": "تغییر لباس شخصیت، استفاده از پس‌زمینه، پخش صدا و ساخت جلوه‌های ساده.",
+      "level": "beginner",
+      "path": "scratch/lessons/scratch-costumes-and-sounds.html",
+      "status": "published",
+      "date": "2026-11-28"
+    },
+    {
+      "id": "scratch-4",
+      "title": "رویدادها و پیام‌ها",
+      "summary": "اجرای کد با کلیک، فشردن کلید و ارسال پیام بین شخصیت‌های پروژه.",
+      "level": "intermediate",
+      "path": "scratch/lessons/scratch-events-and-messages.html",
+      "status": "published",
+      "date": "2026-11-28"
+    },
+    {
+      "id": "scratch-5",
+      "title": "شرط‌ها و حلقه‌ها",
+      "summary": "آشنایی با اگر، تکرار و تا وقتی؛ ابزارهایی برای ساخت رفتارهای هوشمند.",
+      "level": "intermediate",
+      "path": "scratch/lessons/scratch-conditions-and-loops.html",
+      "status": "published",
+      "date": "2026-11-28"
+    },
+    {
+      "id": "scratch-6",
+      "title": "ساخت اولین بازی",
+      "summary": "ترکیب حرکت، امتیاز، برخورد و قوانین بازی برای ساخت یک بازی ساده.",
+      "level": "project",
+      "path": "scratch/lessons/scratch-first-game.html",
+      "status": "published",
+      "date": "2026-11-28"
+    },
+    {
+      "id": "scratch-7",
+      "title": "ساخت انیمیشن",
+      "summary": "جان‌بخشی به شخصیت‌ها با تغییر لباس، حرکت، زمان‌بندی و صدا.",
+      "level": "project",
+      "path": "scratch/lessons/scratch-animation.html",
+      "status": "published",
+      "date": "2026-11-28"
+    }
+  ]
+}

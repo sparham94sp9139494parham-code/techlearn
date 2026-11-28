@@ -148,6 +148,22 @@ input:focus,textarea:focus,select:focus{
 .preview{border:1px solid #dce3ef;border-radius:13px}
 #articleEditorPanel{scroll-margin-top:100px}
 #articlesPanel,#filesPanel,#managerPanel{scroll-margin-top:100px}
+#scratchPanel,#scratchEditorPanel{scroll-margin-top:100px}
+#scratchEditor{
+ white-space:pre-wrap;min-height:320px;padding:18px;
+ background:#f8fafc;color:#182033;border:1px solid #485c80;
+ border-radius:0 0 12px 12px;outline:none;line-height:2;
+ direction:rtl;text-align:right;overflow-wrap:anywhere
+}
+#scratchEditor:focus{border-color:#6d8cff}
+#scratchEditor img{max-width:100%;height:auto}
+#scratchEditor table{border-collapse:collapse;width:100%}
+#scratchEditor td,#scratchEditor th{border:1px solid #9aa5b8;padding:7px}
+#scratchPreview{overflow-wrap:anywhere}
+#scratchPreview h2,#scratchPreview h3{color:#182033}
+#scratchPreview img{max-width:100%;height:auto}
+#scratchPreview pre{direction:ltr;text-align:left;background:#e5eaf2;padding:12px;overflow:auto}
+
 @media(max-width:850px){
  .sidebar{
   position:relative;top:auto;bottom:auto;width:auto;
@@ -191,6 +207,7 @@ input:focus,textarea:focus,select:focus{
     <a href="#top" class="active"><span>⌂</span> نمای کلی</a>
     <a href="#articlesPanel"><span>▤</span> مدیریت مقاله‌ها</a>
     <a href="#articleEditorPanel"><span>✎</span> نوشتن مقاله</a>
+    <a href="#scratchPanel"><span>🧩</span> مدیریت آموزش اسکرچ</a>
     <a href="#filesPanel"><span>▧</span> فایل‌های سایت</a>
     <a href="#managerPanel"><span>♙</span> مدیریت مدیران</a>
   </nav>
@@ -290,6 +307,91 @@ input:focus,textarea:focus,select:focus{
     </div>
   </section>
 
+
+  <section class="panel" id="scratchPanel">
+    <div class="section-title">
+      <h2>مدیریت آموزش‌های اسکرچ</h2>
+      <button id="newScratchBtn">＋ آموزش جدید</button>
+    </div>
+    <p class="muted">آموزش‌های اسکرچ را بنویس، ویرایش کن، پیش‌نویس نگه دار یا منتشر کن.</p>
+    <div id="scratchLessonList">در حال بارگذاری آموزش‌ها...</div>
+  </section>
+
+  <section class="panel" id="scratchEditorPanel" hidden>
+    <div class="section-title">
+      <h2 id="scratchEditorHeading">نوشتن آموزش جدید اسکرچ</h2>
+      <button class="secondary" id="closeScratchEditorBtn">بستن ویرایشگر</button>
+    </div>
+
+    <input type="hidden" id="scratchLessonId">
+    <div class="grid2">
+      <div>
+        <label for="scratchTitle">عنوان آموزش</label>
+        <input id="scratchTitle" maxlength="180" placeholder="مثلاً آشنایی با محیط اسکرچ">
+      </div>
+      <div>
+        <label for="scratchSlug">شناسه انگلیسی آموزش</label>
+        <input id="scratchSlug" maxlength="100" dir="ltr" placeholder="مثلاً scratch-basics">
+        <div class="hint">فقط حروف انگلیسی کوچک، عدد و خط تیره.</div>
+      </div>
+      <div>
+        <label for="scratchLevel">سطح آموزش</label>
+        <select id="scratchLevel">
+          <option value="beginner">مقدماتی</option>
+          <option value="intermediate">متوسط</option>
+          <option value="project">پروژه عملی</option>
+        </select>
+      </div>
+      <div>
+        <label for="scratchStatus">وضعیت</label>
+        <select id="scratchStatus">
+          <option value="draft">پیش‌نویس</option>
+          <option value="published">انتشار در سایت</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="scratchSummary">توضیح کوتاه آموزش</label>
+    <textarea id="scratchSummary" rows="3" maxlength="350"
+      style="direction:rtl;text-align:right;min-height:75px"
+      placeholder="توضیح کوتاهی درباره محتوای این آموزش بنویس..."></textarea>
+
+    <label for="scratchDate">تاریخ آموزش</label>
+    <input id="scratchDate" type="date">
+
+    <h3>متن آموزش</h3>
+    <div class="toolbar" aria-label="ابزارهای ویرایش آموزش اسکرچ">
+      <button type="button" data-scratch-cmd="bold"><b>ضخیم</b></button>
+      <button type="button" data-scratch-cmd="italic"><i>مورب</i></button>
+      <button type="button" data-scratch-cmd="underline"><u>زیرخط</u></button>
+      <button type="button" data-scratch-cmd="formatBlock" data-value="h2">تیتر ۲</button>
+      <button type="button" data-scratch-cmd="formatBlock" data-value="h3">تیتر ۳</button>
+      <button type="button" data-scratch-cmd="insertUnorderedList">فهرست نقطه‌ای</button>
+      <button type="button" data-scratch-cmd="insertOrderedList">فهرست شماره‌ای</button>
+      <button type="button" id="scratchQuoteBtn">نقل‌قول</button>
+      <button type="button" id="scratchLinkBtn">افزودن لینک</button>
+      <button type="button" id="scratchImageBtn">افزودن تصویر</button>
+      <button type="button" id="scratchCodeBtn">بلوک کد</button>
+      <button type="button" data-scratch-cmd="undo">واگرد</button>
+      <button type="button" data-scratch-cmd="redo">بازانجام</button>
+    </div>
+
+    <div id="scratchEditor" contenteditable="true" role="textbox"
+      aria-label="متن آموزش اسکرچ" aria-multiline="true">
+      <p>متن آموزش را از اینجا بنویس...</p>
+    </div>
+    <div class="hint">برای تصویر، نشانی مستقیم اینترنتی آن را وارد کن. برای نمونه‌های کدنویسی می‌توانی از بلوک کد استفاده کنی.</div>
+
+    <h3>پیش‌نمایش زنده</h3>
+    <div id="scratchPreview" class="preview">پیش‌نمایش آموزش اینجا نمایش داده می‌شود.</div>
+
+    <div class="actions" style="margin-top:16px">
+      <button id="saveScratchBtn">ذخیره پیش‌نویس</button>
+      <button class="success" id="publishScratchBtn">ذخیره و انتشار</button>
+      <button class="secondary" id="cancelScratchBtn">انصراف</button>
+    </div>
+  </section>
+
   <section class="panel" id="filesPanel">
     <h2>ویرایشگر فایل‌های سایت</h2>
     <p class="muted">برای فایل‌های مجاز در پوشه‌های articles، scratch و content.</p>
@@ -324,6 +426,8 @@ let csrf = "";
 let currentUser = null;
 let articleIndex = {version:1, articles:[]};
 let editingOriginalPath = "";
+let scratchIndex = {version:1, lessons:[]};
+let editingScratchOriginalPath = "";
 
 const $ = id => document.getElementById(id);
 
@@ -400,6 +504,7 @@ async function init() {
       loadManagers().catch(error => show("خطا در بارگذاری مدیران: " + error.message));
     }
     await loadArticleIndex();
+    await loadScratchIndex();
     show("ورود موفق بود. پنل مدیریت آماده است.");
   } catch (error) {
     show("خطا در اتصال یا اعتبارسنجی ورود: " + error.message);
@@ -695,6 +800,257 @@ async function removeArticle(id) {
   }
 }
 
+
+async function loadScratchIndex() {
+  try {
+    const raw = await getFile("content/scratch-lessons.json");
+    const parsed = JSON.parse(raw);
+    scratchIndex = {
+      version:1,
+      lessons:Array.isArray(parsed.lessons) ? parsed.lessons : []
+    };
+  } catch (error) {
+    if (String(error.message).includes("404")) {
+      scratchIndex = {version:1,lessons:[]};
+    } else {
+      throw error;
+    }
+  }
+  renderScratchList();
+}
+
+function renderScratchList() {
+  const list = $("scratchLessonList");
+  list.replaceChildren();
+
+  if (!scratchIndex.lessons.length) {
+    list.textContent = "هنوز آموزشی ثبت نشده است.";
+    return;
+  }
+
+  scratchIndex.lessons.forEach(lesson => {
+    const item = document.createElement("div");
+    item.className = "article-item";
+
+    const info = document.createElement("div");
+    info.className = "article-info";
+
+    const title = document.createElement("strong");
+    title.textContent = lesson.title || "بدون عنوان";
+
+    const details = document.createElement("small");
+    const levels = {
+      beginner:"مقدماتی",
+      intermediate:"متوسط",
+      project:"پروژه عملی"
+    };
+    details.textContent = (lesson.date || "") + " | " +
+      (levels[lesson.level] || "مقدماتی");
+
+    const status = document.createElement("span");
+    status.className = "tag " +
+      (lesson.status === "published" ? "published" : "draft");
+    status.textContent = lesson.status === "published"
+      ? "منتشرشده" : "پیش‌نویس";
+
+    info.append(title, details, status);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const edit = document.createElement("button");
+    edit.className = "secondary";
+    edit.textContent = "ویرایش";
+    edit.addEventListener("click", () => editScratchLesson(lesson.id));
+
+    const remove = document.createElement("button");
+    remove.className = "danger";
+    remove.textContent = "حذف از فهرست";
+    remove.addEventListener("click", () => removeScratchLesson(lesson.id));
+
+    actions.append(edit, remove);
+    item.append(info, actions);
+    list.append(item);
+  });
+}
+
+function openNewScratchLesson() {
+  $("scratchEditorPanel").hidden = false;
+  $("scratchEditorHeading").textContent = "نوشتن آموزش جدید اسکرچ";
+  $("scratchLessonId").value = "";
+  $("scratchTitle").value = "";
+  $("scratchSlug").value = "";
+  $("scratchSummary").value = "";
+  $("scratchLevel").value = "beginner";
+  $("scratchStatus").value = "draft";
+  $("scratchDate").value = new Date().toISOString().slice(0,10);
+  $("scratchEditor").innerHTML = "<p>متن آموزش را از اینجا بنویس...</p>";
+  editingScratchOriginalPath = "";
+  updateScratchPreview();
+  $("scratchEditorPanel").scrollIntoView({behavior:"smooth"});
+}
+
+async function editScratchLesson(id) {
+  const lesson = scratchIndex.lessons.find(item => item.id === id);
+  if (!lesson) return;
+
+  try {
+    const raw = await getFile(lesson.path);
+    const doc = new DOMParser().parseFromString(raw, "text/html");
+    const body = doc.querySelector(".scratch-lesson-content");
+
+    $("scratchEditorPanel").hidden = false;
+    $("scratchEditorHeading").textContent = "ویرایش آموزش اسکرچ";
+    $("scratchLessonId").value = lesson.id || "";
+    $("scratchTitle").value = lesson.title || "";
+    $("scratchSlug").value = lesson.path.replace(/^scratch\/lessons\//,"").replace(/\.html$/,"");
+    $("scratchSummary").value = lesson.summary || "";
+    $("scratchLevel").value = lesson.level || "beginner";
+    $("scratchStatus").value = lesson.status || "draft";
+    $("scratchDate").value = lesson.date || new Date().toISOString().slice(0,10);
+    $("scratchEditor").innerHTML = body ? body.innerHTML : "<p></p>";
+    editingScratchOriginalPath = lesson.path;
+    updateScratchPreview();
+    $("scratchEditorPanel").scrollIntoView({behavior:"smooth"});
+  } catch (error) {
+    show("بارگذاری آموزش اسکرچ ناموفق بود: " + error.message);
+  }
+}
+
+function updateScratchPreview() {
+  $("scratchPreview").innerHTML =
+    sanitizeArticleHTML($("scratchEditor").innerHTML);
+}
+
+function makeScratchLessonPage(title, summary, date, content) {
+  return `<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="${escapeHTML(summary)}">
+<title>${escapeHTML(title)} | آموزش اسکرچ تک‌لرن</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+<style>
+.scratch-lesson-page{
+ max-width:950px;width:92%;margin:35px auto;padding:28px;
+ background:#151d32;color:#edf2ff;border:1px solid #283653;
+ border-radius:18px;line-height:2.2
+}
+.scratch-lesson-page h1{font-size:clamp(23px,4vw,34px);margin-bottom:8px}
+.scratch-lesson-date{color:#a6b2ca;font-size:13px;margin-bottom:24px}
+.scratch-lesson-content{white-space:pre-wrap;overflow-wrap:anywhere}
+.scratch-lesson-content img{max-width:100%;height:auto;border-radius:12px}
+.scratch-lesson-content table{border-collapse:collapse;width:100%}
+.scratch-lesson-content td,.scratch-lesson-content th{border:1px solid #526078;padding:8px}
+.scratch-lesson-content blockquote{border-right:4px solid #fb923c;padding-right:14px;color:#c4cee2}
+.scratch-lesson-content pre{direction:ltr;text-align:left;background:#0b1428;padding:14px;border-radius:8px;overflow:auto}
+.scratch-back{display:inline-block;margin-top:25px;color:#fdba74}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <a href="../../index.html" class="logo">تک‌لرن<span>.</span></a>
+ <nav><a href="../../index.html">خانه</a><a href="../index.html">آموزش اسکرچ</a></nav>
+</header>
+<main class="scratch-lesson-page">
+ <h1>${escapeHTML(title)}</h1>
+ <div class="scratch-lesson-date">${escapeHTML(date)}</div>
+ <div class="scratch-lesson-content">${content}</div>
+ <a class="scratch-back" href="../index.html#lessons">← بازگشت به آموزش‌های اسکرچ</a>
+</main>
+<footer class="footer"><p>© تمامی حقوق برای تک‌لرن محفوظ است.</p></footer>
+</body>
+</html>`;
+}
+
+async function saveScratchLesson(forcePublish = false) {
+  const title = $("scratchTitle").value.trim();
+  const summary = $("scratchSummary").value.trim();
+  const slug = $("scratchSlug").value.trim().toLowerCase();
+  const level = $("scratchLevel").value;
+  const status = forcePublish ? "published" : $("scratchStatus").value;
+  const lessonDate = $("scratchDate").value || new Date().toISOString().slice(0,10);
+
+  if (!title || !summary) {
+    show("عنوان و توضیح کوتاه آموزش را وارد کن.");
+    return;
+  }
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    show("شناسه آموزش باید انگلیسی و شامل حروف کوچک، عدد و خط تیره باشد.");
+    return;
+  }
+
+  const content = sanitizeArticleHTML($("scratchEditor").innerHTML);
+  if (!content.trim() || content.replace(/<[^>]*>/g,"").trim().length < 2) {
+    show("متن آموزش خالی است.");
+    return;
+  }
+
+  const path = "scratch/lessons/" + slug + ".html";
+  const existingId = $("scratchLessonId").value;
+  const id = existingId || ("scratch-" + slug);
+
+  if (scratchIndex.lessons.some(item =>
+    item.path === path && item.id !== existingId)) {
+    show("این شناسه قبلاً برای آموزش دیگری استفاده شده است.");
+    return;
+  }
+
+  const lesson = {id,title,summary,level,path,status,date:lessonDate};
+
+  $("saveScratchBtn").disabled = true;
+  $("publishScratchBtn").disabled = true;
+
+  try {
+    await putFile(path,
+      makeScratchLessonPage(title, summary, lessonDate, content),
+      "Create or update TechLearn Scratch lesson");
+
+    const nextLessons = scratchIndex.lessons.filter(item =>
+      item.id !== id && item.path !== editingScratchOriginalPath
+    );
+    nextLessons.push(lesson);
+
+    await putFile("content/scratch-lessons.json",
+      JSON.stringify({version:1,lessons:nextLessons}, null, 2),
+      "Update TechLearn Scratch lessons index");
+
+    scratchIndex = {version:1,lessons:nextLessons};
+    renderScratchList();
+    $("scratchLessonId").value = id;
+    editingScratchOriginalPath = path;
+    $("scratchSlug").value = slug;
+
+    show(status === "published"
+      ? "آموزش اسکرچ ذخیره و منتشر شد."
+      : "آموزش اسکرچ به‌صورت پیش‌نویس ذخیره شد.");
+  } catch (error) {
+    show("ذخیره آموزش کامل نشد: " + error.message);
+  } finally {
+    $("saveScratchBtn").disabled = false;
+    $("publishScratchBtn").disabled = false;
+  }
+}
+
+async function removeScratchLesson(id) {
+  const lesson = scratchIndex.lessons.find(item => item.id === id);
+  if (!lesson) return;
+  if (!confirm("این آموزش از فهرست سایت حذف شود؟ فایل اصلی آن باقی می‌ماند.")) return;
+
+  try {
+    const nextLessons = scratchIndex.lessons.filter(item => item.id !== id);
+    await putFile("content/scratch-lessons.json",
+      JSON.stringify({version:1,lessons:nextLessons}, null, 2),
+      "Remove Scratch lesson from TechLearn index");
+    scratchIndex = {version:1,lessons:nextLessons};
+    renderScratchList();
+    show("آموزش از فهرست سایت حذف شد؛ فایل اصلی آن باقی ماند.");
+  } catch (error) {
+    show("حذف آموزش ناموفق بود: " + error.message);
+  }
+}
+
 async function loadFile() {
   const path = $("filePath").value.trim();
   try {
@@ -844,6 +1200,74 @@ $("closeEditorBtn").addEventListener("click", () => $("articleEditorPanel").hidd
 $("cancelArticleBtn").addEventListener("click", () => $("articleEditorPanel").hidden = true);
 $("saveArticleBtn").addEventListener("click", () => saveArticle(false));
 $("publishArticleBtn").addEventListener("click", () => saveArticle(true));
+
+document.querySelectorAll("[data-scratch-cmd]").forEach(button => {
+  button.addEventListener("click", () => {
+    $("scratchEditor").focus();
+    document.execCommand(
+      button.dataset.scratchCmd,
+      false,
+      button.dataset.value || null
+    );
+    updateScratchPreview();
+  });
+});
+
+$("scratchQuoteBtn").addEventListener("click", () => {
+  $("scratchEditor").focus();
+  document.execCommand("formatBlock", false, "blockquote");
+  updateScratchPreview();
+});
+
+$("scratchLinkBtn").addEventListener("click", () => {
+  const url = prompt("نشانی لینک را با https:// وارد کن:");
+  if (!url) return;
+  try {
+    const parsed = new URL(url);
+    if (!["http:","https:"].includes(parsed.protocol)) throw new Error();
+    $("scratchEditor").focus();
+    document.execCommand("createLink", false, parsed.href);
+    updateScratchPreview();
+  } catch {
+    show("نشانی لینک معتبر نیست.");
+  }
+});
+
+$("scratchImageBtn").addEventListener("click", () => {
+  const url = prompt("نشانی مستقیم تصویر را وارد کن:");
+  if (!url) return;
+  try {
+    const parsed = new URL(url);
+    if (!["http:","https:"].includes(parsed.protocol)) throw new Error();
+    $("scratchEditor").focus();
+    document.execCommand("insertHTML", false,
+      '<img src="' + escapeHTML(parsed.href) + '" alt="تصویر آموزش اسکرچ">');
+    updateScratchPreview();
+  } catch {
+    show("نشانی تصویر معتبر نیست.");
+  }
+});
+
+$("scratchCodeBtn").addEventListener("click", () => {
+  const code = prompt("نمونه کد یا توضیح بلوک‌ها را وارد کن:");
+  if (code === null) return;
+  $("scratchEditor").focus();
+  document.execCommand("insertHTML", false,
+    "<pre><code>" + escapeHTML(code) + "</code></pre><p></p>");
+  updateScratchPreview();
+});
+
+$("scratchEditor").addEventListener("input", updateScratchPreview);
+$("newScratchBtn").addEventListener("click", openNewScratchLesson);
+$("closeScratchEditorBtn").addEventListener("click", () =>
+  $("scratchEditorPanel").hidden = true
+);
+$("cancelScratchBtn").addEventListener("click", () =>
+  $("scratchEditorPanel").hidden = true
+);
+$("saveScratchBtn").addEventListener("click", () => saveScratchLesson(false));
+$("publishScratchBtn").addEventListener("click", () => saveScratchLesson(true));
+
 $("loadFileBtn").addEventListener("click", loadFile);
 $("saveFileBtn").addEventListener("click", saveFile);
 $("addManagerBtn").addEventListener("click", addManager);
@@ -854,6 +1278,7 @@ $("reloadManagersBtn").addEventListener("click", () =>
 $("refreshBtn").addEventListener("click", async () => {
   try {
     await loadArticleIndex();
+    await loadScratchIndex();
     if (currentUser && currentUser.role === "owner") await loadManagers();
     show("اطلاعات پنل بروزرسانی شد.");
   } catch (error) {
